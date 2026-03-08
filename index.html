@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RAG Simulator</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background: #f4f6fb;
+margin:0;
+padding:0;
+}
+
+header{
+background: #111827;
+color:white;
+padding:20px;
+text-align:center;
+font-size:24px;
+}
+
+.container{
+width:90%;
+max-width:1100px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.08);
+}
+
+h2{
+margin-top:0;
+}
+
+textarea{
+width:100%;
+padding:10px;
+border-radius:6px;
+border:1px solid #ddd;
+font-size:14px;
+}
+
+button{
+background:#4f46e5;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#4338ca;
+}
+
+.step{
+padding:12px;
+border-left:5px solid #4f46e5;
+margin-bottom:12px;
+background:#fafafa;
+border-radius:6px;
+}
+
+.doc{
+padding:10px;
+border:1px solid #ddd;
+margin-bottom:8px;
+border-radius:6px;
+}
+
+.highlight{
+background:#e0f2fe;
+border-color:#0284c7;
+}
+
+.output{
+background:#ecfdf5;
+border-left:5px solid #10b981;
+padding:15px;
+border-radius:6px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+RAG Simulator — Learn Retrieval Augmented Generation
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Step 1 — Ask a Question</h2>
+
+<textarea id="query" rows="3" placeholder="Example: What is RAG?"></textarea>
+
+<button onclick="runRAG()">Run RAG Simulation</button>
+
+</div>
+
+<div class="card">
+<h2>Step 2 — Knowledge Base</h2>
+
+<div id="docs"></div>
+
+</div>
+
+<div class="card">
+<h2>Step 3 — Retrieved Documents</h2>
+
+<div id="retrieved"></div>
+
+</div>
+
+<div class="card">
+<h2>Step 4 — Augmented Prompt</h2>
+
+<div id="prompt"></div>
+
+</div>
+
+<div class="card">
+<h2>Step 5 — Generated Answer</h2>
+
+<div id="answer"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const knowledgeBase = [
+{
+title:"RAG Definition",
+text:"Retrieval Augmented Generation is a technique where an AI retrieves relevant documents and uses them to generate answers."
+},
+{
+title:"Vector Databases",
+text:"RAG systems often use vector databases to store document embeddings for similarity search."
+},
+{
+title:"LLM",
+text:"Large Language Models generate natural language responses using the context provided to them."
+},
+{
+title:"Enterprise Use",
+text:"Companies use RAG to build AI assistants using internal documents and knowledge bases."
+},
+{
+title:"Benefits",
+text:"RAG reduces hallucinations and improves factual accuracy."
+}
+];
+
+function renderDocs(){
+let container = document.getElementById("docs");
+container.innerHTML="";
+
+knowledgeBase.forEach((doc,i)=>{
+container.innerHTML+=`
+<div class="doc" id="doc${i}">
+<b>${doc.title}</b><br>
+${doc.text}
+</div>`;
+});
+}
+
+renderDocs();
+
+function runRAG(){
+
+let query = document.getElementById("query").value.toLowerCase();
+
+let retrieved=[];
+knowledgeBase.forEach((doc,i)=>{
+if(doc.text.toLowerCase().includes(query) || query.includes("rag")){
+retrieved.push({...doc,index:i});
+}
+});
+
+if(retrieved.length==0){
+retrieved=[knowledgeBase[Math.floor(Math.random()*knowledgeBase.length)]];
+}
+
+document.querySelectorAll(".doc").forEach(d=>d.classList.remove("highlight"));
+
+let retrievedHTML="";
+retrieved.forEach(doc=>{
+document.getElementById("doc"+doc.index)?.classList.add("highlight");
+
+retrievedHTML+=`
+<div class="step">
+<b>${doc.title}</b><br>
+${doc.text}
+</div>`;
+});
+
+document.getElementById("retrieved").innerHTML=retrievedHTML;
+
+let context = retrieved.map(d=>d.text).join(" ");
+
+let prompt=`
+User Question: ${query}
+
+Context from Knowledge Base:
+${context}
+
+Use this information to generate answer.
+`;
+
+document.getElementById("prompt").innerHTML=
+`<div class="step">${prompt}</div>`;
+
+let answer=`
+Based on retrieved knowledge:
+
+${context}
+
+Answer: RAG works by retrieving relevant documents from a knowledge base and providing them to an LLM so it can generate more accurate and context-aware responses.
+`;
+
+document.getElementById("answer").innerHTML=
+`<div class="output">${answer}</div>`;
+}
+
+</script>
+
+</body>
+</html>
